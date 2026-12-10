@@ -9,11 +9,14 @@
 ## 当前能力
 
 - 导入 UTF-8 TXT 教材
+- 使用 Windows 自带简体中文 OCR 处理扫描版 PDF
 - 清理 BOM、换行、缩进和页码行
 - 提取 2 至 8 字中文候选词
 - 提高《》中的书名和法规名权重
 - 生成全拼和简拼
 - 输出 Rime `.dict.yaml`
+- 输出小狼毫 `custom_phrase.txt`
+- 使用人工种子词保证重点术语优先出现
 - 使用 Node.js 内置测试框架验证
 
 ## 快速开始
@@ -24,6 +27,43 @@
 npm.cmd install
 npm.cmd test
 node src/cli.js examples/sample-legal-history.txt --output build/bookime.example.dict.yaml
+```
+
+## 扫描版 PDF
+
+Windows 版可以先把扫描 PDF 逐页 OCR 到本地文本目录：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/ocr-pdf.ps1 `
+  -InputPdf "D:\books\book.pdf" `
+  -OutputDirectory "D:\bookime-data\book-ocr" `
+  -PageStart 1 `
+  -PageEnd 20
+```
+
+确认前 20 页质量无误后，把 `-PageEnd` 改为 PDF 总页数。OCR 结果只在本地保存。
+
+随后可以直接把 OCR 页面目录交给 BookIME：
+
+```powershell
+node src/cli.js "D:\bookime-data\book-ocr" --output build/bookime.dict.yaml
+```
+
+可以用种子词文件保证书内重点概念稳定进入候选：
+
+```powershell
+node src/cli.js "D:\bookime-data\book-ocr" `
+  --seed "D:\bookime-data\seed.txt" `
+  --format custom_phrase `
+  --output "D:\bookime-data\custom_phrase.bookime.txt"
+```
+
+种子词文件每行一个词，以 `#` 开头的行会被忽略。安装到小狼毫前会备份已有
+`custom_phrase.txt`，并保留其中不属于 BookIME 的个人词条：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install-custom-phrase.ps1 `
+  -Source "D:\bookime-data\custom_phrase.bookime.txt"
 ```
 
 生成的词库示例：
@@ -54,12 +94,11 @@ node src/cli.js --help
 
 ## 路线图
 
-1. EPUB 和文字型 PDF 导入
-2. 人工审核候选词
-3. 生成完整 Rime 方案补丁
-4. 专业优先模式
+1. EPUB 导入
+2. 图形化人工审核候选词
+3. 完整 Rime 方案补丁
+4. 普通/专业优先模式切换
 5. 安装包与一键撤销
-6. 扫描版 PDF/OCR
 
 ## 许可证
 

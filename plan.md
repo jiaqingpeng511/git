@@ -12,8 +12,12 @@
 8. 先编写 Rime 词典输出测试。
 9. 实现 `.dict.yaml` 生成器和 CLI。
 10. 添加示例教材文本，执行端到端验证。
-11. 运行测试、生成示例词库、检查 Git 差异。
-12. 提交并推送到 GitHub。
+11. 添加扫描 PDF 的 Windows OCR 脚本。
+12. 添加 OCR 页面目录读取与自动化测试。
+13. 添加种子词、长词去噪和 custom_phrase 输出。
+14. 备份并合并小狼毫用户词库，重新部署。
+15. 运行测试、生成示例词库、检查 Git 差异。
+16. 提交并推送到 GitHub。
 
 ## 第一轮验证命令
 
@@ -21,12 +25,14 @@
 npm.cmd test
 node src/cli.js --help
 node src/cli.js examples/sample-legal-history.txt --output build/bookime.example.dict.yaml
+powershell -ExecutionPolicy Bypass -File scripts/ocr-pdf.ps1 -InputPdf <book.pdf> -OutputDirectory <page-dir> -PageStart 1 -PageEnd 20
+node src/cli.js <page-dir> --output build/bookime.dict.yaml
 ```
 
 ## 暂不实现
 
 - WPS 插件
 - 自动写入 Rime 用户目录
-- PDF、EPUB、OCR
+- EPUB
 - GUI 和安装包
 - 用户选择词条后的在线学习
