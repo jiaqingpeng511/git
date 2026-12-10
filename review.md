@@ -6,7 +6,7 @@ Reviewed the first TXT-to-Rime prototype against `design.md` and `plan.md`.
 
 ## Verification
 
-- `npm test`: 27 tests passed.
+- `npm test`: 29 tests passed.
 - `node --check`: all source and test JavaScript files passed.
 - CLI help rendered successfully.
 - Example legal-history text generated a Rime dictionary.
@@ -39,6 +39,8 @@ None.
   schema automatically.
 - Candidate comments have been deployed but still require a visual typing test
   in WPS after Weasel reloads the configuration.
+- Rime candidate comments disappear after a candidate is committed by design.
+  Term-plus-definition candidates are generated as a persistent alternative.
 
 ## Decision
 

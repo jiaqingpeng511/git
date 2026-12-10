@@ -18,6 +18,7 @@
 - 输出小狼毫 `custom_phrase.txt`
 - 使用人工种子词保证重点术语优先出现
 - 从教材解释句中生成候选词右侧注释
+- 生成“词＋教材释义”候选，方便直接插入 WPS
 - 使用 Node.js 内置测试框架验证
 
 ## 快速开始
@@ -77,7 +78,8 @@ node src/definitions-cli.js "D:\bookime-data\book-ocr" `
   "D:\bookime-data\custom_phrase.bookime.txt" `
   --start-page 39 `
   --end-page 372 `
-  --output "D:\bookime-data\bookime_defs.lua"
+  --output "D:\bookime-data\bookime_defs.lua" `
+  --json "D:\bookime-data\bookime_defs.json"
 ```
 
 安装释义模块前会备份 `rime.lua`、方案补丁和已有释义文件：
@@ -88,6 +90,27 @@ powershell -ExecutionPolicy Bypass -File scripts/install-definitions.ps1 `
 ```
 
 部署后输入“鞫谳分司”等词时，候选词右侧会显示教材中的简短解释。
+
+对于“七出三不去”这类总称，可以用术语表补充分项内容：
+
+```text
+七出三不去	七出：无子、淫佚、不事舅姑、口舌、盗窃、妒忌、恶疾；三不去：有所娶无所归、与更三年丧、前贫贱后富贵。
+```
+
+把术语表传给释义生成器后，再生成带释义的候选：
+
+```powershell
+node src/cli.js "D:\bookime-data\book-ocr" `
+  --start-page 39 `
+  --end-page 372 `
+  --seed "D:\bookime-data\seed.txt" `
+  --definitions-json "D:\bookime-data\bookime_defs.json" `
+  --format custom_phrase `
+  --output "D:\bookime-data\custom_phrase.bookime.txt"
+```
+
+候选框中会同时出现普通词和“词＋释义”。直接选择普通词只输入术语；选择“词＋
+释义”则会把解释一并写入 WPS。
 
 生成的词库示例：
 

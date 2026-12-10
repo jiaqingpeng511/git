@@ -105,3 +105,23 @@ export function createLuaDefinitions(definitions) {
   return `${lines.join('\n')}\n`;
 }
 
+export function parseGlossary(text) {
+  const glossary = {};
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) {
+      continue;
+    }
+    const tab = trimmed.indexOf('\t');
+    if (tab <= 0) {
+      continue;
+    }
+    const term = trimmed.slice(0, tab).trim();
+    const definition = trimmed.slice(tab + 1).trim();
+    if (term && definition) {
+      glossary[term] = definition;
+    }
+  }
+  return glossary;
+}
+

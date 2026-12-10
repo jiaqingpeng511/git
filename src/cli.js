@@ -15,7 +15,7 @@ const help = `
 BookIME - turn a book into a Rime dictionary
 
 Usage:
-  bookime <book.txt|ocr-page-dir> [--output <file>] [--name <dictionary_name>] [--limit <number>] [--seed <file>] [--format <rime|custom_phrase>] [--start-page <n>] [--end-page <n>]
+  bookime <book.txt|ocr-page-dir> [--output <file>] [--name <dictionary_name>] [--limit <number>] [--seed <file>] [--format <rime|custom_phrase>] [--start-page <n>] [--end-page <n>] [--definitions-json <file>]
 
 Options:
   -o, --output   Output .dict.yaml path (default: build/bookime.dict.yaml)
@@ -25,6 +25,7 @@ Options:
   -f, --format   Output format: rime or custom_phrase (default: rime)
   --start-page   First OCR page to read
   --end-page     Last OCR page to read
+  --definitions-json  Add term-plus-definition candidates in custom_phrase output
   -h, --help     Show this help
 `.trim();
 
@@ -39,6 +40,7 @@ function run() {
       format: { type: 'string', short: 'f', default: 'rime' },
       'start-page': { type: 'string' },
       'end-page': { type: 'string' },
+      'definitions-json': { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -97,8 +99,11 @@ function run() {
     throw new Error('--format must be either rime or custom_phrase');
   }
 
+  const definitions = values['definitions-json']
+    ? JSON.parse(readFileSync(values['definitions-json'], 'utf8'))
+    : {};
   const dictionary = values.format === 'custom_phrase'
-    ? createCustomPhrase(terms)
+    ? createCustomPhrase(terms, { definitions })
     : createRimeDictionary({
         name: values.name,
         terms,

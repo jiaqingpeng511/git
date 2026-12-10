@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { createLuaDefinitions, findDefinition } from './definitions.js';
+import { createLuaDefinitions, findDefinition, parseGlossary } from './definitions.js';
 import { readOcrPages } from './ocr-pages.js';
 
 const help = `
@@ -16,6 +16,8 @@ Usage:
 Options:
   -o, --output       Output Lua definitions file
   -r, --report       Optional JSON report path
+  -g, --glossary     Optional tab-separated glossary overrides
+  --json             Optional JSON definition map path
   --start-page       First OCR page to read
   --end-page         Last OCR page to read
   --max-length       Maximum explanation length (default: 72)
@@ -43,6 +45,8 @@ function run() {
     options: {
       output: { type: 'string', short: 'o', default: 'build/bookime_defs.lua' },
       report: { type: 'string', short: 'r' },
+      glossary: { type: 'string', short: 'g' },
+      json: { type: 'string' },
       'start-page': { type: 'string' },
       'end-page': { type: 'string' },
       'max-length': { type: 'string', default: '72' },
@@ -68,11 +72,14 @@ function run() {
 
   const text = readOcrPages(resolve(positionals[0]), { startPage, endPage });
   const terms = readTerms(resolve(positionals[1]));
+  const glossary = values.glossary
+    ? parseGlossary(readFileSync(values.glossary, 'utf8'))
+    : {};
   const definitions = {};
   const report = [];
 
   for (const term of terms) {
-    const definition = findDefinition(text, term, { maxLength });
+    const definition = glossary[term] ?? findDefinition(text, term, { maxLength });
     if (definition) {
       definitions[term] = definition;
     }
@@ -87,6 +94,11 @@ function run() {
     const reportPath = resolve(values.report);
     mkdirSync(dirname(reportPath), { recursive: true });
     writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  }
+  if (values.json) {
+    const jsonPath = resolve(values.json);
+    mkdirSync(dirname(jsonPath), { recursive: true });
+    writeFileSync(jsonPath, `${JSON.stringify(definitions, null, 2)}\n`, 'utf8');
   }
 
   const found = Object.keys(definitions).length;

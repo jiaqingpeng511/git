@@ -4,12 +4,26 @@ function assertSafeValue(value, label) {
   }
 }
 
-export function createCustomPhrase(terms) {
+export function createCustomPhrase(terms, options = {}) {
   if (!Array.isArray(terms) || terms.length === 0) {
     throw new Error('Cannot create custom_phrase entries with no terms');
   }
 
-  return `${terms
+  const { definitions = {} } = options;
+  const rows = [];
+  for (const item of terms) {
+    rows.push(item);
+    const definition = definitions[item.term];
+    if (definition && definition.trim()) {
+      rows.push({
+        ...item,
+        term: `${item.term}：${definition.replace(/[\t\r\n]+/g, ' ').trim()}`,
+        score: Math.max(1, item.score - 1),
+      });
+    }
+  }
+
+  return `${rows
     .map((item) => {
       assertSafeValue(item.term, 'term');
       assertSafeValue(item.code, 'code');
