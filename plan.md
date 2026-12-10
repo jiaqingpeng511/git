@@ -16,8 +16,10 @@
 12. 添加 OCR 页面目录读取与自动化测试。
 13. 添加种子词、长词去噪和 custom_phrase 输出。
 14. 备份并合并小狼毫用户词库，重新部署。
-15. 运行测试、生成示例词库、检查 Git 差异。
-16. 提交并推送到 GitHub。
+15. 提取高置信教材解释句并生成 Lua 释义模块。
+16. 备份并合并 Rime Lua 过滤器与方案补丁。
+17. 运行测试、生成示例词库、检查 Git 差异。
+18. 提交并推送到 GitHub。
 
 ## 第一轮验证命令
 
@@ -27,6 +29,7 @@ node src/cli.js --help
 node src/cli.js examples/sample-legal-history.txt --output build/bookime.example.dict.yaml
 powershell -ExecutionPolicy Bypass -File scripts/ocr-pdf.ps1 -InputPdf <book.pdf> -OutputDirectory <page-dir> -PageStart 1 -PageEnd 20
 node src/cli.js <page-dir> --output build/bookime.dict.yaml
+node src/definitions-cli.js <page-dir> <custom-phrase.txt> --output build/bookime_defs.lua
 ```
 
 ## 暂不实现

@@ -27,3 +27,16 @@ test('readOcrPages fails clearly when no page files exist', () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('readOcrPages can restrict content to a page range', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'bookime-range-'));
+  try {
+    writeFileSync(join(directory, 'page-0001.txt'), '第一页', 'utf8');
+    writeFileSync(join(directory, 'page-0002.txt'), '第二页', 'utf8');
+    writeFileSync(join(directory, 'page-0003.txt'), '第三页', 'utf8');
+
+    assert.equal(readOcrPages(directory, { startPage: 2, endPage: 3 }), '第二页\n\n第三页');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

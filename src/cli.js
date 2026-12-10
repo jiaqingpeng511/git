@@ -15,7 +15,7 @@ const help = `
 BookIME - turn a book into a Rime dictionary
 
 Usage:
-  bookime <book.txt|ocr-page-dir> [--output <file>] [--name <dictionary_name>] [--limit <number>] [--seed <file>] [--format <rime|custom_phrase>]
+  bookime <book.txt|ocr-page-dir> [--output <file>] [--name <dictionary_name>] [--limit <number>] [--seed <file>] [--format <rime|custom_phrase>] [--start-page <n>] [--end-page <n>]
 
 Options:
   -o, --output   Output .dict.yaml path (default: build/bookime.dict.yaml)
@@ -23,6 +23,8 @@ Options:
   -l, --limit    Maximum number of terms (default: 300)
   -s, --seed     Optional newline-separated priority term list
   -f, --format   Output format: rime or custom_phrase (default: rime)
+  --start-page   First OCR page to read
+  --end-page     Last OCR page to read
   -h, --help     Show this help
 `.trim();
 
@@ -35,6 +37,8 @@ function run() {
       limit: { type: 'string', short: 'l', default: '300' },
       seed: { type: 'string', short: 's' },
       format: { type: 'string', short: 'f', default: 'rime' },
+      'start-page': { type: 'string' },
+      'end-page': { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -55,8 +59,24 @@ function run() {
 
   const inputPath = resolve(positionals[0]);
   const outputPath = resolve(values.output);
+  const startPage = values['start-page'] === undefined
+    ? undefined
+    : Number.parseInt(values['start-page'], 10);
+  const endPage = values['end-page'] === undefined
+    ? undefined
+    : Number.parseInt(values['end-page'], 10);
+  if (
+    (startPage !== undefined && (!Number.isInteger(startPage) || startPage < 1)) ||
+    (endPage !== undefined && (!Number.isInteger(endPage) || endPage < 1)) ||
+    (startPage !== undefined && endPage !== undefined && startPage > endPage)
+  ) {
+    throw new Error('--start-page and --end-page must define a valid page range');
+  }
+
   const inputStat = statSync(inputPath);
-  const text = inputStat.isDirectory() ? readOcrPages(inputPath) : readTextFile(inputPath);
+  const text = inputStat.isDirectory()
+    ? readOcrPages(inputPath, { startPage, endPage })
+    : readTextFile(inputPath);
   const seedTerms = values.seed
     ? readFileSync(values.seed, 'utf8')
         .split(/\r?\n/)

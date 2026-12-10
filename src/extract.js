@@ -294,7 +294,7 @@ const domainTwoCharacterTerms = new Set([
   '刑种',
 ]);
 
-const domainCharacters = new Set('法律典礼刑讼判罪权令例约狱制检'.split(''));
+const domainCharacters = new Set('法律典礼刑讼判罪权令例约狱制检鞫谳勘审'.split(''));
 
 const domainSuffixes = [
   '法律制度',
@@ -306,6 +306,21 @@ const domainSuffixes = [
   '立法活动',
   '法律文献',
   '律疏议',
+  '鞫谳分司',
+  '翻异别勘制度',
+  '翻异别勘',
+  '鞫谳分司制度',
+  '三司会审',
+  '三司推事',
+  '九卿会审',
+  '奏谳',
+  '读鞫',
+  '乞鞫',
+  '鞫狱',
+  '分司',
+  '别勘',
+  '会审',
+  '推事',
   '约法',
   '法典',
   '律例',
@@ -352,7 +367,26 @@ const domainSuffixes = [
   '条例',
 ];
 
-const domainMarkers = ['法律', '司法', '立法', '刑法', '民法', '宪法', '诉讼', '审判', '刑罚', '宗法', '礼法'];
+const domainMarkers = [
+  '法律',
+  '司法',
+  '立法',
+  '刑法',
+  '民法',
+  '宪法',
+  '诉讼',
+  '审判',
+  '刑罚',
+  '宗法',
+  '礼法',
+  '鞫',
+  '谳',
+  '翻异',
+  '别勘',
+  '分司',
+  '推事',
+  '会审',
+];
 
 const lowSignalWords = new Set([
   '研究',

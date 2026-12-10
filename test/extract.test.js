@@ -88,3 +88,11 @@ test('extractTerms includes user-provided seed terms that occur in the text', ()
   assert.ok(!terms.includes('不存在的词'));
 });
 
+test('extractTerms keeps rare judicial institution terms', () => {
+  const text = '宋代实行鞫谳分司制度，并以翻异别勘制度纠正冤案。';
+  const terms = extractTerms(text, { limit: 30 }).map((item) => item.term);
+
+  assert.ok(terms.includes('鞫谳分司'));
+  assert.ok(terms.includes('翻异别勘'));
+});
+

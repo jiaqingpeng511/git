@@ -37,14 +37,30 @@ foreach ($line in Get-Content -LiteralPath $sourcePath -Encoding UTF8) {
   }
 }
 
+$bookimeBegin = '# BookIME - local book terms begin'
+$bookimeEnd = '# BookIME - local book terms end'
+$legacyBookime = $false
 $preserved = @()
 if (Test-Path -LiteralPath $targetPath) {
+  $insideBookime = $false
   foreach ($line in Get-Content -LiteralPath $targetPath -Encoding UTF8) {
     if (-not $line.Trim()) {
       continue
     }
-    $parts = $line -split "`t"
-    if ($parts.Count -ge 1 -and $bookTerms.ContainsKey($parts[0])) {
+    if ($line -eq '# BookIME - local book terms') {
+      $legacyBookime = $true
+      $insideBookime = $true
+      continue
+    }
+    if ($line -eq $bookimeBegin) {
+      $insideBookime = $true
+      continue
+    }
+    if ($line -eq $bookimeEnd) {
+      $insideBookime = $false
+      continue
+    }
+    if ($insideBookime) {
       continue
     }
     $preserved += $line
@@ -52,8 +68,9 @@ if (Test-Path -LiteralPath $targetPath) {
 }
 
 $merged = @()
-$merged += '# BookIME - local book terms'
-$merged += $bookTerms.Values
+$merged += $bookimeBegin
+$merged += $bookTerms.Keys | Sort-Object | ForEach-Object { $bookTerms[$_] }
+$merged += $bookimeEnd
 $merged += $preserved
 
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
@@ -75,6 +92,7 @@ $result = [pscustomobject]@{
   backup = if (Test-Path -LiteralPath $backupPath) { $backupPath } else { $null }
   bookTerms = $bookTerms.Count
   preservedLines = $preserved.Count
+  legacyBookime = $legacyBookime
   deploy = $deployStatus
 }
 

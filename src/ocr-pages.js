@@ -8,10 +8,15 @@ function pageNumber(fileName) {
   return match ? Number.parseInt(match[1], 10) : null;
 }
 
-export function readOcrPages(directory) {
+export function readOcrPages(directory, options = {}) {
+  const {
+    startPage = Number.NEGATIVE_INFINITY,
+    endPage = Number.POSITIVE_INFINITY,
+  } = options;
   const pages = readdirSync(directory)
     .map((fileName) => ({ fileName, page: pageNumber(fileName) }))
     .filter((item) => item.page !== null)
+    .filter((item) => item.page >= startPage && item.page <= endPage)
     .sort((left, right) => left.page - right.page);
 
   if (pages.length === 0) {

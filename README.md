@@ -17,6 +17,7 @@
 - 输出 Rime `.dict.yaml`
 - 输出小狼毫 `custom_phrase.txt`
 - 使用人工种子词保证重点术语优先出现
+- 从教材解释句中生成候选词右侧注释
 - 使用 Node.js 内置测试框架验证
 
 ## 快速开始
@@ -65,6 +66,28 @@ node src/cli.js "D:\bookime-data\book-ocr" `
 powershell -ExecutionPolicy Bypass -File scripts/install-custom-phrase.ps1 `
   -Source "D:\bookime-data\custom_phrase.bookime.txt"
 ```
+
+## 候选词释义
+
+BookIME 可以从 OCR 目录中查找“所谓 X”“X 是指”“称作 X”等解释句，并生成
+Lua 候选注释：
+
+```powershell
+node src/definitions-cli.js "D:\bookime-data\book-ocr" `
+  "D:\bookime-data\custom_phrase.bookime.txt" `
+  --start-page 39 `
+  --end-page 372 `
+  --output "D:\bookime-data\bookime_defs.lua"
+```
+
+安装释义模块前会备份 `rime.lua`、方案补丁和已有释义文件：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install-definitions.ps1 `
+  -DefinitionsLua "D:\bookime-data\bookime_defs.lua"
+```
+
+部署后输入“鞫谳分司”等词时，候选词右侧会显示教材中的简短解释。
 
 生成的词库示例：
 

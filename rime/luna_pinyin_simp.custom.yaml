@@ -1,0 +1,5 @@
+patch:
+  # BookIME definition comments begin
+  engine/filters/+:
+    - lua_filter@bookime_comment_filter
+  # BookIME definition comments end
