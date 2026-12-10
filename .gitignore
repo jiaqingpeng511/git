@@ -1,0 +1,6 @@
+node_modules/
+build/
+.venv/
+Thumbs.db
+.DS_Store
+
