@@ -103,7 +103,7 @@ function run() {
     ? JSON.parse(readFileSync(values['definitions-json'], 'utf8'))
     : {};
   const dictionary = values.format === 'custom_phrase'
-    ? createCustomPhrase(terms, { definitions })
+    ? createCustomPhrase(terms, { definitions, includeJoinedCodes: true })
     : createRimeDictionary({
         name: values.name,
         terms,

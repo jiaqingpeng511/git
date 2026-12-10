@@ -33,10 +33,10 @@ function parsePositiveInteger(value, option) {
 }
 
 function readTerms(path) {
-  return readFileSync(path, 'utf8')
+  return [...new Set(readFileSync(path, 'utf8')
     .split(/\r?\n/)
     .map((line) => line.split('\t')[0].trim())
-    .filter((line) => line && !line.startsWith('#'));
+    .filter((line) => line && !line.startsWith('#')))];
 }
 
 function run() {

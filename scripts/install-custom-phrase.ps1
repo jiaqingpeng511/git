@@ -26,14 +26,18 @@ if (Test-Path -LiteralPath $targetPath) {
   Copy-Item -LiteralPath $targetPath -Destination $backupPath -ErrorAction Stop
 }
 
-$bookTerms = @{}
+$bookTerms = [System.Collections.Generic.List[string]]::new()
+$bookTermKeys = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($line in Get-Content -LiteralPath $sourcePath -Encoding UTF8) {
   if (-not $line.Trim()) {
     continue
   }
   $parts = $line -split "`t"
   if ($parts.Count -ge 2) {
-    $bookTerms[$parts[0]] = $line
+    $key = "$($parts[0])`t$($parts[1])"
+    if ($bookTermKeys.Add($key)) {
+      $bookTerms.Add($line)
+    }
   }
 }
 
@@ -69,7 +73,7 @@ if (Test-Path -LiteralPath $targetPath) {
 
 $merged = @()
 $merged += $bookimeBegin
-$merged += $bookTerms.Keys | Sort-Object | ForEach-Object { $bookTerms[$_] }
+$merged += $bookTerms | Sort-Object
 $merged += $bookimeEnd
 $merged += $preserved
 

@@ -9,17 +9,28 @@ export function createCustomPhrase(terms, options = {}) {
     throw new Error('Cannot create custom_phrase entries with no terms');
   }
 
-  const { definitions = {} } = options;
+  const { definitions = {}, includeJoinedCodes = false } = options;
   const rows = [];
   for (const item of terms) {
     rows.push(item);
+    const joinedCode = item.code.replaceAll(' ', '');
+    if (includeJoinedCodes && joinedCode !== item.code) {
+      rows.push({ ...item, code: joinedCode });
+    }
     const definition = definitions[item.term];
     if (definition && definition.trim()) {
-      rows.push({
+      const normalizedDefinition = definition.trim().startsWith(`${item.term}：`)
+        ? definition.trim().slice(item.term.length + 1)
+        : definition.trim();
+      const explained = {
         ...item,
-        term: `${item.term}：${definition.replace(/[\t\r\n]+/g, ' ').trim()}`,
+        term: `${item.term}：${normalizedDefinition.replace(/[\t\r\n]+/g, ' ').trim()}`,
         score: Math.max(1, item.score - 1),
-      });
+      };
+      rows.push(explained);
+      if (includeJoinedCodes && joinedCode !== item.code) {
+        rows.push({ ...explained, code: joinedCode });
+      }
     }
   }
 

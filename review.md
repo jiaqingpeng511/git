@@ -6,7 +6,7 @@ Reviewed the first TXT-to-Rime prototype against `design.md` and `plan.md`.
 
 ## Verification
 
-- `npm test`: 29 tests passed.
+- `npm test`: 31 tests passed.
 - `node --check`: all source and test JavaScript files passed.
 - CLI help rendered successfully.
 - Example legal-history text generated a Rime dictionary.

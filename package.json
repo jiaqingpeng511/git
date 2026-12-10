@@ -1,6 +1,6 @@
 {
   "name": "bookime",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Turn locally imported books into Rime input-method dictionaries.",
   "type": "module",
   "bin": {
